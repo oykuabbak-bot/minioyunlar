@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zihin Oyunları</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 2.2em;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1em;
+        }
+
+        .menu-buttons {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px solid #dee2e6;
+            padding: 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            border-color: #2a5298;
+        }
+
+        .menu-btn-title {
+            font-size: 1.4em;
+            color: #1e3c72;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .menu-btn-desc {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            transition: width 0.3s ease;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 2px solid #dee2e6;
+            color: #666;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9em;
+        }
+
+        .back-btn:hover {
+            border-color: #2a5298;
+            color: #2a5298;
+        }
+
+        .score-display {
+            font-size: 1.1em;
+            color: #1e3c72;
+            font-weight: 500;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #222;
+            text-align: center;
+        }
+
+        .answers {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .answer-btn {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            padding: 18px 24px;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1em;
+            color: #333;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: #f0f4f8;
+            border-color: #2a5298;
+            transform: translateX(4px);
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .answer-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .answer-btn.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .grid-cell {
+            aspect-ratio: 1;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .grid-cell:hover {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        .grid-cell.highlighted {
+            background: #2a5298;
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        .grid-cell.clicked {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .grid-cell.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .pattern-display {
+            text-align: center;
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 20px;
+            min-height: 30px;
+        }
+
+        .next-btn {
+            width: 100%;
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .next-btn:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            text-align: center;
+        }
+
+        .final-score {
+            font-size: 4em;
+            color: #2a5298;
+            font-weight: 300;
+            margin: 30px 0;
+        }
+
+        .results-text {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .restart-btn {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0 10px;
+        }
+
+        .restart-btn:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.5em;
+            color: #2a5298;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .equation {
+            font-size: 2em;
+            text-align: center;
+            margin: 40px 0;
+            color: #1e3c72;
+            font-weight: 300;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .number-input {
+            width: 100px;
+            padding: 15px;
+            font-size: 1.5em;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .number-input:focus {
+            border-color: #2a5298;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .menu-btn-title {
+                font-size: 1.2em;
+            }
+
+            .grid-container {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+
+            .grid-cell {
+                font-size: 1.4em;
+            }
+
+            .equation {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Main Menu -->
+        <div id="menu" class="screen active">
+            <h1>Zihin Oyunları</h1>
+            <p class="subtitle">Zekânızı ve dikkatinizi test edin</p>
+            
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="startGame('logic')">
+                    <div class="menu-btn-title">🧠 Mantık & Zeka</div>
+                    <div class="menu-btn-desc">Matematiksel düşünme ve problem çözme becerilerinizi geliştirin</div>
+                </button>
+                
+                <button class="menu-btn" onclick="startGame('attention')">
+                    <div class="menu-btn-title">👁️ Dikkat & Odaklanma</div>
+                    <div class="menu-btn-desc">Görsel hafızanızı ve konsantrasyonunuzu güçlendirin</div>
+                </button>
+                
+                <button class="menu-btn" onclick="startGame('knowledge')">
+                    <div class="menu-btn-title">📚 Genel Kültür</div>
+                    <div class="menu-btn-desc">Tarih, bilim, coğrafya ve kültür bilginizi ölçün</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Logic Game -->
+        <div id="logic-game" class="screen">
+            <div class="game-header">
+                <button class="back-btn" onclick="backToMenu()">← Menü</button>
+                <div class="score-display">Puan: <span id="logic-score">0</span>/10</div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="logic-progress"></div>
+            </div>
+            
+            <div id="logic-question">
+                <div class="question-text">Denklemi çözün</div>
+                <div class="equation" id="logic-equation"></div>
+                <div class="input-group">
+                    <input type="number" class="number-input" id="logic-input" placeholder="?">
+                </div>
+                <button class="next-btn" onclick="checkLogicAnswer()">Kontrol Et</button>
+            </div>
+
+            <div id="logic-results" style="display: none;">
+                <div class="results">
+                    <div class="final-score" id="logic-final-score"></div>
+                    <div class="results-text" id="logic-results-text"></div>
+                    <button class="restart-btn" onclick="restartGame('logic')">Tekrar Oyna</button>
+                    <button class="restart-btn" onclick="backToMenu()">Ana Menü</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attention Game -->
+        <div id="attention-game" class="screen">
+            <div class="game-header">
+                <button class="back-btn" onclick="backToMenu()">← Menü</button>
+                <div class="score-display">Puan: <span id="attention-score">0</span>/10</div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="attention-progress"></div>
+            </div>
+            
+            <div id="attention-question">
+                <div class="pattern-display" id="pattern-message">Deseni ezberleyin...</div>
+                <div class="grid-container" id="attention-grid"></div>
+                <button class="next-btn" id="attention-next" onclick="nextAttentionPhase()" disabled>Hazırım</button>
+            </div>
+
+            <div id="attention-results" style="display: none;">
+                <div class="results">
+                    <div class="final-score" id="attention-final-score"></div>
+                    <div class="results-text" id="attention-results-text"></div>
+                    <button class="restart-btn" onclick="restartGame('attention')">Tekrar Oyna</button>
+                    <button class="restart-btn" onclick="backToMenu()">Ana Menü</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Knowledge Game -->
+        <div id="knowledge-game" class="screen">
+            <div class="game-header">
+                <button class="back-btn" onclick="backToMenu()">← Menü</button>
+                <div class="score-display">Puan: <span id="knowledge-score">0</span>/10</div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="knowledge-progress"></div>
+            </div>
+            
+            <div id="knowledge-question">
+                <div class="question-text" id="knowledge-text"></div>
+                <div class="answers" id="knowledge-answers"></div>
+                <button class="next-btn" id="knowledge-next" onclick="nextKnowledgeQuestion()" style="display: none;">Sonraki Soru</button>
+            </div>
+
+            <div id="knowledge-results" style="display: none;">
+                <div class="results">
+                    <div class="final-score" id="knowledge-final-score"></div>
+                    <div class="results-text" id="knowledge-results-text"></div>
+                    <button class="restart-btn" onclick="restartGame('knowledge')">Tekrar Oyna</button>
+                    <button class="restart-btn" onclick="backToMenu()">Ana Menü</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentGame = null;
+        
+        // Logic Game Variables
+        let logicQuestions = [];
+        let logicCurrentQuestion = 0;
+        let logicScore = 0;
+
+        // Attention Game Variables
+        let attentionCurrentRound = 0;
+        let attentionScore = 0;
+        let attentionPattern = [];
+        let attentionUserClicks = [];
+        let attentionPhase = 'memorize';
+
+        // Knowledge Game Variables
+        const knowledgeQuestions = [
+            {
+                question: "Osmanlı İmparatorluğu hangi yıl kurulmuştur?",
+                answers: ["1299", "1453", "1071", "1923"],
+                correct: 0
+            },
+            {
+                question: "İnsan vücudundaki en büyük organ hangisidir?",
+                answers: ["Kalp", "Karaciğer", "Deri", "Akciğer"],
+                correct: 2
+            },
+            {
+                question: "Dünyanın en uzun nehri hangisidir?",
+                answers: ["Amazon", "Nil", "Yangtze", "Mississippi"],
+                correct: 1
+            },
+            {
+                question: "Işık hızı saniyede yaklaşık kaç kilometredir?",
+                answers: ["100.000 km", "200.000 km", "300.000 km", "400.000 km"],
+                correct: 2
+            },
+            {
+                question: "Türkiye'nin başkenti hangi yıl Ankara olmuştur?",
+                answers: ["1920", "1923", "1919", "1925"],
+                correct: 1
+            },
+            {
+                question: "DNA'nın yapısını keşfeden bilim insanları kimlerdir?",
+                answers: ["Einstein ve Bohr", "Watson ve Crick", "Curie ve Pasteur", "Darwin ve Mendel"],
+                correct: 1
+            },
+            {
+                question: "Türkiye'nin en yüksek dağı hangisidir?",
+                answers: ["Erciyes", "Süphan", "Ağrı Dağı", "Uludağ"],
+                correct: 2
+            },
+            {
+                question: "Shakespeare'in ünlü eseri 'Romeo ve Juliet' hangi şehirde geçer?",
+                answers: ["Venedik", "Floransa", "Verona", "Milano"],
+                correct: 2
+            },
+            {
+                question: "Güneş sistemindeki en büyük gezegen hangisidir?",
+                answers: ["Satürn", "Neptün", "Jüpiter", "Uranüs"],
+                correct: 2
+            },
+            {
+                question: "İlk yazının bulunduğu medeniyet hangisidir?",
+                answers: ["Mısır", "Sümer", "Çin", "Maya"],
+                correct: 1
+            }
+        ];
+        let knowledgeCurrentQuestion = 0;
+        let knowledgeScore = 0;
+        let knowledgeAnswered = false;
+
+        function startGame(game) {
+            currentGame = game;
+            document.getElementById('menu').classList.remove('active');
+            document.getElementById(game + '-game').classList.add('active');
+            
+            if (game === 'logic') {
+                initLogicGame();
+            } else if (game === 'attention') {
+                initAttentionGame();
+            } else if (game === 'knowledge') {
+                initKnowledgeGame();
+            }
+        }
+
+        function backToMenu() {
+            if (currentGame) {
+                document.getElementById(currentGame + '-game').classList.remove('active');
+            }
+            document.getElementById('menu').classList.add('active');
+            currentGame = null;
+        }
+
+        function restartGame(game) {
+            if (game === 'logic') {
+                logicCurrentQuestion = 0;
+                logicScore = 0;
+                document.getElementById('logic-results').style.display = 'none';
+                document.getElementById('logic-question').style.display = 'block';
+                initLogicGame();
+            } else if (game === 'attention') {
+                attentionCurrentRound = 0;
+                attentionScore = 0;
+                document.getElementById('attention-results').style.display = 'none';
+                document.getElementById('attention-question').style.display = 'block';
+                initAttentionGame();
+            } else if (game === 'knowledge') {
+                knowledgeCurrentQuestion = 0;
+                knowledgeScore = 0;
+                knowledgeAnswered = false;
+                document.getElementById('knowledge-results').style.display = 'none';
+                document.getElementById('knowledge-question').style.display = 'block';
+                initKnowledgeGame();
+            }
+        }
+
+        // ============ LOGIC GAME ============
+        function generateLogicQuestion() {
+            const type = Math.floor(Math.random() * 4);
+            let question = {};
+            
+            switch(type) {
+                case 0: // Simple addition/subtraction
+                    const a = Math.floor(Math.random() * 50) + 10;
+                    const b = Math.floor(Math.random() * 30) + 5;
+                    const op = Math.random() > 0.5 ? '+' : '-';
+                    question.equation = `${a} ${op} ${b} = ?`;
+                    question.answer = op === '+' ? a + b : a - b;
+                    break;
+                case 1: // Multiplication
+                    const m1 = Math.floor(Math.random() * 12) + 2;
+                    const m2 = Math.floor(Math.random() * 12) + 2;
+                    question.equation = `${m1} × ${m2} = ?`;
+                    question.answer = m1 * m2;
+                    break;
+                case 2: // Division
+                    const divisor = Math.floor(Math.random() * 10) + 2;
+                    const result = Math.floor(Math.random() * 15) + 2;
+                    const dividend = divisor * result;
+                    question.equation = `${dividend} ÷ ${divisor} = ?`;
+                    question.answer = result;
+                    break;
+                case 3: // Two operations
+                    const x = Math.floor(Math.random() * 20) + 5;
+                    const y = Math.floor(Math.random() * 10) + 2;
+                    const z = Math.floor(Math.random() * 10) + 1;
+                    question.equation = `${x} + ${y} - ${z} = ?`;
+                    question.answer = x + y - z;
+                    break;
+            }
+            
+            return question;
+        }
+
+        function initLogicGame() {
+            logicQuestions = [];
+            for (let i = 0; i < 10; i++) {
+                logicQuestions.push(generateLogicQuestion());
+            }
+            loadLogicQuestion();
+        }
+
+        function loadLogicQuestion() {
+            const q = logicQuestions[logicCurrentQuestion];
+            document.getElementById('logic-equation').textContent = q.equation;
+            document.getElementById('logic-input').value = '';
+            document.getElementById('logic-score').textContent = logicScore;
+            document.getElementById('logic-progress').style.width = ((logicCurrentQuestion) / 10 * 100) + '%';
+        }
+
+        function checkLogicAnswer() {
+            const userAnswer = parseInt(document.getElementById('logic-input').value);
+            const correctAnswer = logicQuestions[logicCurrentQuestion].answer;
+            
+            if (userAnswer === correctAnswer) {
+                logicScore++;
+                document.getElementById('logic-score').textContent = logicScore;
+            }
+            
+            logicCurrentQuestion++;
+            
+            if (logicCurrentQuestion < 10) {
+                loadLogicQuestion();
+            } else {
+                showLogicResults();
+            }
+        }
+
+        function showLogicResults() {
+            document.getElementById('logic-question').style.display = 'none';
+            document.getElementById('logic-results').style.display = 'block';
+            document.getElementById('logic-final-score').textContent = `${logicScore}/10`;
+            
+            let message = '';
+            const percentage = (logicScore / 10) * 100;
+            if (percentage === 100) message = 'Mükemmel! Mantık ustası!';
+            else if (percentage >= 80) message = 'Harika! Çok başarılısınız.';
+            else if (percentage >= 60) message = 'İyi! Güzel performans.';
+            else if (percentage >= 40) message = 'Fena değil. Pratik yapın.';
+            else message = 'Daha fazla çalışma gerekli!';
+            
+            document.getElementById('logic-results-text').textContent = message;
+        }
+
+        // ============ ATTENTION GAME ============
+        function initAttentionGame() {
+            attentionPhase = 'memorize';
+            attentionPattern = [];
+            attentionUserClicks = [];
+            loadAttentionRound();
+        }
+
+        function loadAttentionRound() {
+            const numCells = Math.min(3 + attentionCurrentRound, 8);
+            attentionPattern = [];
+            attentionUserClicks = [];
+            
+            while (attentionPattern.length < numCells) {
+                const cell = Math.floor(Math.random() * 16);
+                if (!attentionPattern.includes(cell)) {
+                    attentionPattern.push(cell);
+                }
+            }
+            
+            createAttentionGrid();
+            showPattern();
+        }
+
+        function createAttentionGrid() {
+            const grid = document.getElementById('attention-grid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 16; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                cell.dataset.index = i;
+                cell.onclick = () => clickAttentionCell(i);
+                grid.appendChild(cell);
+            }
+        }
+
+        function showPattern() {
+            const cells = document.querySelectorAll('.grid-cell');
+            attentionPhase = 'memorize';
+            document.getElementById('pattern-message').textContent = 'Deseni ezberleyin...';
+            document.getElementById('attention-next').disabled = true;
+            
+            attentionPattern.forEach(index => {
+                cells[index].classList.add('highlighted');
+            });
+            
+            setTimeout(() => {
+                cells.forEach(cell => cell.classList.remove('highlighted'));
+                attentionPhase = 'recall';
+                document.getElementById('pattern-message').textContent = 'Aynı hücrelere tıklayın';
+                document.getElementById('attention-next').disabled = false;
+            }, 2000 + (attentionCurrentRound * 200));
+        }
+
+        function clickAttentionCell(index) {
+            if (attentionPhase !== 'recall') return;
+            
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            
+            if (attentionUserClicks.includes(index)) return;
+            
+            attentionUserClicks.push(index);
+            
+            if (attentionPattern.includes(index)) {
+                cell.classList.add('clicked');
+            } else {
+                cell.classList.add('wrong');
+            }
+        }
+
+        function nextAttentionPhase() {
+            let correct = 0;
+            attentionUserClicks.forEach(click => {
+                if (attentionPattern.includes(click)) correct++;
+            });
+            
+            if (correct === attentionPattern.length && attentionUserClicks.length === attentionPattern.length) {
+                attentionScore++;
+            }
+            
+            document.getElementById('attention-score').textContent = attentionScore;
+            document.getElementById('attention-progress').style.width = ((attentionCurrentRound + 1) / 10 * 100) + '%';
+            
+            attentionCurrentRound++;
+            
+            if (attentionCurrentRound < 10) {
+                loadAttentionRound();
+            } else {
+                showAttentionResults();
+            }
+        }
+
+        function showAttentionResults() {
+            document.getElementById('attention-question').style.display = 'none';
+            document.getElementById('attention-results').style.display = 'block';
+            document.getElementById('attention-final-score').textContent = `${attentionScore}/10`;
+            
+            let message = '';
+            const percentage = (attentionScore / 10) * 100;
+            if (percentage === 100) message = 'Olağanüstü hafıza!';
+            else if (percentage >= 80) message = 'Harika dikkat gücü!';
+            else if (percentage >= 60) message = 'İyi konsantrasyon!';
+            else if (percentage >= 40) message = 'Gelişme var!';
+            else message = 'Pratik yapın!';
+            
+            document.getElementById('attention-results-text').textContent = message;
+        }
+
+        // ============ KNOWLEDGE GAME ============
+        function initKnowledgeGame() {
+            loadKnowledgeQuestion();
+        }
+
+        function loadKnowledgeQuestion() {
+            const q = knowledgeQuestions[knowledgeCurrentQuestion];
+            knowledgeAnswered = false;
+            
+            document.getElementById('knowledge-text').textContent = q.question;
+            document.getElementById('knowledge-score').textContent = knowledgeScore;
+            document.getElementById('knowledge-progress').style.width = ((knowledgeCurrentQuestion) / 10 * 100) + '%';
+            document.getElementById('knowledge-next').style.display = 'none';
+            
+            const answersDiv = document.getElementById('knowledge-answers');
+            answersDiv.innerHTML = '';
+            
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => selectKnowledgeAnswer(index);
+                answersDiv.appendChild(btn);
+            });
+        }
+
+        function selectKnowledgeAnswer(selected) {
+            if (knowledgeAnswered) return;
+            knowledgeAnswered = true;
+            
+            const q = knowledgeQuestions[knowledgeCurrentQuestion];
+            const buttons = document.querySelectorAll('#knowledge-answers .answer-btn');
+            
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === q.correct) {
+                    btn.classList.add('correct');
+                } else if (index === selected && selected !== q.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            if (selected === q.correct) {
+                knowledgeScore++;
+                document.getElementById('knowledge-score').textContent = knowledgeScore;
+            }
+            
+            document.getElementById('knowledge-next').style.display = 'block';
+        }
+
+        function nextKnowledgeQuestion() {
+            knowledgeCurrentQuestion++;
+            
+            if (knowledgeCurrentQuestion < 10) {
+                loadKnowledgeQuestion();
+            } else {
+                showKnowledgeResults();
+            }
+        }
+
+        function showKnowledgeResults() {
+            document.getElementById('knowledge-question').style.display = 'none';
+            document.getElementById('knowledge-results').style.display = 'block';
+            document.getElementById('knowledge-final-score').textContent = `${knowledgeScore}/10`;
+            
+            let message = '';
+            const percentage = (knowledgeScore / 10) * 100;
+            if (percentage === 100) message = 'Mükemmel! Bilgi hazinesi!';
+            else if (percentage >= 80) message = 'Harika! Çok bilgilisiniz.';
+else if (percentage >= 60) message = 'İyi! Güzel bilgi.';
+else if (percentage >= 40) message = 'Fena değil!';
+else message = 'Öğrenmeye devam!';
+        document.getElementById('knowledge-results-text').textContent = message;
+    }
+</script>
+</body>
+</html>
